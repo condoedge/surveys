@@ -52,6 +52,7 @@
 	"surveys-file-private": "Your file is only visible to the organization.",
 	"surveys-file-size-units": "B KB MB",
 	"surveys-file-too-big": "This file is too big: the limit is :mb MB.",
+	"surveys-file-not-sent": "This file could not be sent. Try again, or choose a smaller file.",
 	"surveys-file-wrong-kind": "This kind of file is not accepted. Accepted files: :kinds.",
 	"surveys-file-download-all": "Download all files (ZIP)"
 }
