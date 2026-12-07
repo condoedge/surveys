@@ -38,7 +38,8 @@ class PollTypeFile extends BasePollType
         $kinds = static::kinds($poll);
 
         // A phone offers its camera next to its files as soon as images are accepted
-        return _File()
+        return _MaxSizeFile()
+            ->maxSize(static::maxMb($poll), __('surveys-file-too-big', ['mb' => static::maxMb($poll)]))
             ->placeholder($kinds->contains(PollFileKindEnum::IMAGE) ? 'surveys-file-photo-or-file' : 'surveys-file-choose')
             ->attr(['accept' => $kinds->flatMap->extensions()->map(fn ($extension) => '.'.$extension)->implode(',')])
             ->comment(($this->refusal ? '<div class="vlFieldErrors !text-base -ml-1">'.e($this->refusal).'</div>' : '')
@@ -56,7 +57,9 @@ class PollTypeFile extends BasePollType
             return parent::savesWhenAnswered($inputEl, $poll);
         }
 
-        return $inputEl->onChange(fn ($e) => $e->selfPost('saveInlinePollAnswer', ['poll_id' => $poll->id]));
+        // A request refused before the package runs (over post_max_size, offline) shows the question again, empty
+        return $inputEl->onChange(fn ($e) => $e->selfPost('saveInlinePollAnswer', ['poll_id' => $poll->id])
+            ->onError(fn ($e) => $e->selfGet('inlinePollAnswerNotSent', ['poll_id' => $poll->id])));
     }
 
     /** The file already sent, named with its size: a long name is cut, never the size. */
@@ -88,20 +91,22 @@ class PollTypeFile extends BasePollType
      */
     public function saveInline($poll, $answer)
     {
-        $shown = clone $this; // the question type is shared by every read of this question, the refusal is this response's
-
         try {
             $answer->saveAnswerToSinglePoll($poll->id);
         } catch (ValidationException $e) {
-            $shown->refusal = collect($e->errors())->flatten()->first();
+            return $this->shownAgain($poll, $answer, collect($e->errors())->flatten()->first());
         }
 
-        $question = response()->panel($shown->questionEls($poll, Poll::DISPLAY_MODE_CONDITION_PASSED, $answer), 'poll-wrapper-'.$poll->id);
-
-        return $shown->refusal ? $question : response()->kompoMulti([
-            $question,
+        return response()->kompoMulti([
+            $this->shownAgain($poll, $answer),
             response()->kompoAlert('', options: ['alertClass' => 'vlAlertSuccess', 'icon' => IconGenerator::toHtml('icon-check'), 'message' => __('survey.answer-saved')]),
         ]);
+    }
+
+    /** The upload failed before saveInline could answer: the file kept before, if any, and why the new one is not. */
+    public function notSentInline($poll, $answer)
+    {
+        return $this->shownAgain($poll, $answer, __('surveys-file-not-sent'));
     }
 
     public function validatePollAnswer($poll, $value, $answer)
@@ -151,6 +156,14 @@ class PollTypeFile extends BasePollType
         }
 
         return json_encode(static::fileHandler()->fileToDB($value, $answerPoll, 'answer_text', true) + ['disk' => static::DISK]);
+    }
+
+    protected function shownAgain($poll, $answer, $refusal = null)
+    {
+        $shown = clone $this; // the question type is shared by every read of this question, the refusal is this response's
+        $shown->refusal = $refusal;
+
+        return response()->panel($shown->questionEls($poll, Poll::DISPLAY_MODE_CONDITION_PASSED, $answer), 'poll-wrapper-'.$poll->id);
     }
 
     public static function fileHandler()

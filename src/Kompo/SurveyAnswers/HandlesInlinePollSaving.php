@@ -16,6 +16,14 @@ trait HandlesInlinePollSaving
         return $this->savedOrRefused(fn () => $poll->getPollTypeClass()->saveInline($poll, $this->model));
     }
 
+    /** A Document question whose upload failed before reaching the package: shown again, saying so. */
+    public function inlinePollAnswerNotSent()
+    {
+        $poll = Poll::findOrFail(request('poll_id'));
+
+        return $poll->getPollTypeClass()->notSentInline($poll, $this->model);
+    }
+
     /** A form with arrows: save the answer, then show the path it now leads to. */
     public function refreshSurveyPath()
     {

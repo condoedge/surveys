@@ -52,6 +52,7 @@
 	"surveys-file-private": "Votre fichier n'est visible que par l'organisme.",
 	"surveys-file-size-units": "o Ko Mo",
 	"surveys-file-too-big": "Ce fichier est trop lourd : la limite est de :mb Mo.",
+	"surveys-file-not-sent": "Ce fichier n'a pas pu être envoyé. Réessayez, ou choisissez un fichier plus léger.",
 	"surveys-file-wrong-kind": "Ce type de fichier n'est pas accepté. Fichiers acceptés : :kinds.",
 	"surveys-file-download-all": "Télécharger tous les fichiers (ZIP)"
 }
