@@ -111,7 +111,8 @@ class EditPollForm extends ModalScroll
                 Rule::requiredIf(function () {
                     return request('choices_type_temp');
                 }),
-                'nullable', 'numeric'
+                'nullable', 'numeric',
+                fn ($attribute, $value, $fail) => $value >= 0 ?: $fail(__('surveys-choice-amount-not-negative')),
             ],
             'choices.*.choice_max_quantity' => [
                 Rule::requiredIf(function () {

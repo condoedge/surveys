@@ -45,6 +45,7 @@
 	"surveys-file-kind-office": "Word or Excel",
 	"surveys-file-max-mb": "Maximum size (MB)",
 	"surveys-file-max-mb-hint": "Up to :max MB. One file per answer.",
+	"surveys-choice-amount-not-negative": "An amount cannot be negative.",
 	"surveys-file-max-mb-error": "The maximum size is :max MB.",
 	"surveys-file-photo-or-file": "Take a photo or choose a file",
 	"surveys-file-choose": "Choose a file",
